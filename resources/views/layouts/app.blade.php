@@ -128,8 +128,8 @@
     <div class="container d-flex flex-wrap justify-content-between gap-2">
       <div>&copy; {{ date('Y') }} Shree Hari Supplier. All rights reserved.</div>
       <div>
-        <a class="text-reset" href="{{ route('driver.login') }}">Driver Login</a> &middot;
-        <a class="text-reset" href="{{ route('admin.login') }}">Admin Login</a>
+        <a style="color: #fff !important; text-decoration: none !important;" href="{{ route('driver.login') }}">Driver Login</a> &middot;
+        <a style="color: #fff !important; text-decoration: none !important;" href="{{ route('admin.login') }}">Admin Login</a>
       </div>
     </div>
   </footer>

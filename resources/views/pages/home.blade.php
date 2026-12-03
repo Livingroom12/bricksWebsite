@@ -86,6 +86,37 @@
   .hm-cta h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin-bottom: .5rem; }
   .hm-cta p { margin-bottom: 0; color: rgba(255, 255, 255, .85); }
   @media (min-width: 992px) { .hm-cta-inner { padding: 2.5rem 3rem; } }
+
+  /* FAQ */
+  .hm-faq .accordion-item { border: 1px solid var(--hm-line); border-radius: .75rem !important; overflow: hidden; background: #fff; }
+  .hm-faq .accordion-item + .accordion-item { margin-top: .75rem; }
+
+  .hm-faq .accordion-button {
+    font-weight: 600;
+    padding: 1.1rem 1.25rem;
+    color: #2a211c;
+    background-color: #fff;
+    box-shadow: none;
+  }
+
+  /* Active (open) question */
+  .hm-faq .accordion-button:not(.collapsed) {
+    color: #fff !important;
+    background-color: #2a211c !important;
+    box-shadow: none;
+  }
+
+  /* White arrow when open */
+  .hm-faq .accordion-button:not(.collapsed)::after {
+    filter: brightness(0) invert(1);
+  }
+
+  .hm-faq .accordion-button:focus {
+    box-shadow: 0 0 0 .2rem rgba(42, 33, 28, .25);
+    border-color: #2a211c;
+  }
+
+  .hm-faq .accordion-body { color: var(--bs-secondary-color); padding: 1rem 1.25rem 1.25rem; }
 </style>
 
 <div class="hm">
@@ -256,6 +287,89 @@
       </div>
     </div>
   </section>
+
+    {{-- FAQ --}}
+  @php
+    $faqs = [
+      [
+        'q' => 'Which brick should I choose for my wall?',
+        'a' => 'Red clay bricks are the traditional choice for load-bearing and partition walls. Fly ash bricks have a uniform size and smooth finish, so plastering is easier. AAC blocks are lightweight and quick to lay, and they reduce the load on your structure. Tell us about your project and we will help you choose.',
+      ],
+      [
+        'q' => 'How can I tell if a brick is good quality?',
+        'a' => 'A good brick has no cracks on the surface or edges. When two bricks are struck together, it gives a clear ringing sound rather than a dull thud. It should also have an even size and colour, and it should absorb less than 20% water.',
+      ],
+      [
+        'q' => 'What is water absorption, and why does it matter?',
+        'a' => 'It shows how much water a brick soaks up when immersed. A brick that absorbs less water keeps walls drier, is less likely to develop damp patches or salt marks, and lasts longer. Our bricks absorb less than 20% water.',
+      ],
+      [
+        'q' => 'At what temperature are your bricks fired?',
+        'a' => 'Our clay bricks are fired in the kiln at about 900 to 1000 degrees Celsius. Proper firing makes the bricks hard and well baked.',
+      ],
+      [
+        'q' => 'What is the difference between red clay, fly ash and AAC bricks?',
+        'a' => 'Red clay bricks are made from clay and fired in a kiln. Fly ash bricks are made using fly ash and are very uniform in size. AAC blocks are light, large-format blocks that are quick to lay. Each type suits a different wall, budget and timeline.',
+      ],
+      [
+        'q' => 'How many bricks will I need for my site?',
+        'a' => 'It depends on the wall area, wall thickness and the size of the brick. Send us your approximate measurements and the brick type, and we will help you estimate the quantity.',
+      ],
+      [
+        'q' => 'What is a chalan, and why is it uploaded?',
+        'a' => 'A chalan is the delivery slip for a trip. After each trip, the driver uploads the chalan, so you have a clear record of the number of bricks delivered.',
+      ],
+      [
+        'q' => 'How do I get a quote and a delivery time?',
+        'a' => 'Use the Contact page to send your enquiry with the brick type, quantity and site location. We will share the price and delivery time with you.',
+      ],
+    ];
+
+    $faqSchema = [
+      '@context' => 'https://schema.org',
+      '@type' => 'FAQPage',
+      'mainEntity' => collect($faqs)->map(fn ($f) => [
+        '@type' => 'Question',
+        'name' => $f['q'],
+        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']],
+      ])->all(),
+    ];
+  @endphp
+
+  <section class="hm-section hm-faq">
+    <div class="container">
+      <div class="row g-4 g-lg-5">
+        <div class="col-lg-4">
+          <div class="hm-section-head mb-3">
+            <h2>Frequently asked questions</h2>
+            <p class="text-secondary mb-0">Quick answers about our bricks, quality and ordering.</p>
+          </div>
+          <a href="{{ route('contact') }}" class="btn btn-brick px-4">Ask us a question</a>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="accordion" id="faqAccordion">
+            @foreach ($faqs as $i => $faq)
+              <div class="accordion-item">
+                <h3 class="accordion-header">
+                  <button class="accordion-button {{ $i === 0 ? '' : 'collapsed' }}" type="button"
+                          data-bs-toggle="collapse" data-bs-target="#faq{{ $i }}"
+                          aria-expanded="{{ $i === 0 ? 'true' : 'false' }}" aria-controls="faq{{ $i }}">
+                    {{ $faq['q'] }}
+                  </button>
+                </h3>
+                <div id="faq{{ $i }}" class="accordion-collapse collapse {{ $i === 0 ? 'show' : '' }}" data-bs-parent="#faqAccordion">
+                  <div class="accordion-body">{{ $faq['a'] }}</div>
+                </div>
+              </div>
+            @endforeach
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
 
 </div>
 @endsection
