@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'About - Shree Brick Works')
+@section('title', 'About - Shree Hari Supplier')
 @section('content')
 
 <style>
@@ -116,7 +116,7 @@
         <div class="col-lg-6">
           <h1>About Us</h1>
           <p class="mt-3">
-            For years, Shree Brick Works has supplied quality bricks to the construction industry.
+            For years, Shree Hari Supplier has supplied quality bricks to the construction industry.
             Our kiln uses tested clay, so every brick is strong and consistent.
           </p>
           <a href="{{ url('/contact') }}" class="about-btn mt-2">Request a quote</a>
@@ -124,7 +124,7 @@
         <div class="col-lg-6">
           <figure class="about-photo brick-bg">
             <img src="{{ asset('images/about/hero-bhatti.svg') }}"
-                 alt="Shree Brick Works kiln and finished bricks"
+                 alt="Shree Hari Supplier kiln and finished bricks"
                  loading="eager"
                  onerror="this.style.display='none'">
           </figure>

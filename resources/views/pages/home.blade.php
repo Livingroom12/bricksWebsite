@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Shree Brick Works - Quality Bricks')
+@section('title', 'Shree Hari Supplier - Quality Bricks')
 
 @section('content')
 <style>

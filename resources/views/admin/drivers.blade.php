@@ -1,17 +1,8 @@
 @extends('layouts.panel')
 @section('title', 'Drivers')
 
-@section('content')
-@php
-  $fields = [
-    'name'       => ['label' => 'Full name',   'type' => 'text',     'auto' => 'name',         'col' => 'col-12'],
-    'email'      => ['label' => 'Email',       'type' => 'email',    'auto' => 'email',        'col' => 'col-12'],
-    'phone'      => ['label' => 'Phone',       'type' => 'tel',      'auto' => 'tel',          'col' => 'col-sm-6 col-lg-12 col-xl-6'],
-    'vehicle_no' => ['label' => 'Vehicle no.', 'type' => 'text',     'auto' => 'off',          'col' => 'col-sm-6 col-lg-12 col-xl-6'],
-    'password'   => ['label' => 'Password',    'type' => 'password', 'auto' => 'new-password', 'col' => 'col-12'],
-  ];
-@endphp
-
+@push('styles')
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
 <style>
   .driver-avatar {
     width: 38px; height: 38px; border-radius: 50%;
@@ -43,7 +34,26 @@
   @media (min-width: 992px) {
     .driver-form-card { position: sticky; top: 1rem; }
   }
+
+  /* DataTables spacing inside the card (card-body has px-0) */
+  #driversTable_wrapper > .row { margin: 0; padding: .75rem 1.5rem; }
+  #driversTable_wrapper > .row > div { padding-left: 0; padding-right: 0; }
+  #driversTable_wrapper .dataTables_length select { width: auto; display: inline-block; }
+  #driversTable_wrapper .dataTables_filter input { width: 14rem; max-width: 100%; }
+  table.dataTable.drivers-table { margin-top: 0 !important; margin-bottom: 0 !important; }
 </style>
+@endpush
+
+@section('content')
+@php
+  $fields = [
+    'name'       => ['label' => 'Full name',   'type' => 'text',     'auto' => 'name',         'col' => 'col-12'],
+    'email'      => ['label' => 'Email',       'type' => 'email',    'auto' => 'email',        'col' => 'col-12'],
+    'phone'      => ['label' => 'Phone',       'type' => 'tel',      'auto' => 'tel',          'col' => 'col-sm-6 col-lg-12 col-xl-6'],
+    'vehicle_no' => ['label' => 'Vehicle no.', 'type' => 'text',     'auto' => 'off',          'col' => 'col-sm-6 col-lg-12 col-xl-6'],
+    'password'   => ['label' => 'Password',    'type' => 'password', 'auto' => 'new-password', 'col' => 'col-12'],
+  ];
+@endphp
 
 {{-- Page header --}}
 <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
@@ -82,13 +92,11 @@
                   @if ($name === 'password')
                     <button type="button" class="password-toggle" id="togglePassword"
                             aria-label="Show password" aria-pressed="false">
-                      {{-- eye (shown while password is hidden) --}}
                       <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none"
                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                         <circle cx="12" cy="12" r="3"/>
                       </svg>
-                      {{-- eye-off (shown while password is visible) --}}
                       <svg class="icon-eye-off d-none" width="20" height="20" viewBox="0 0 24 24" fill="none"
                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
@@ -128,7 +136,7 @@
           </div>
         @else
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 drivers-table">
+            <table id="driversTable" class="table table-hover align-middle mb-0 drivers-table w-100">
               <thead>
                 <tr>
                   <th class="ps-4">Driver</th>
@@ -141,7 +149,7 @@
               <tbody>
                 @foreach ($drivers as $d)
                   <tr>
-                    <td class="ps-4">
+                    <td class="ps-4" data-order="{{ $d->name }}">
                       <div class="d-flex align-items-center gap-3">
                         <span class="driver-avatar" aria-hidden="true">
                           {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($d->name, 0, 1)) }}
@@ -160,7 +168,7 @@
                         —
                       @endif
                     </td>
-                    <td class="text-center">
+                    <td class="text-center" data-order="{{ $d->chalans_count }}">
                       <span class="badge rounded-pill text-bg-secondary">{{ $d->chalans_count }}</span>
                     </td>
                     <td class="pe-4 text-end">
@@ -206,37 +214,63 @@
     </form>
   </div>
 </div>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    // Show / hide password
-    var pwInput = document.getElementById('driver-password');
-    var pwToggle = document.getElementById('togglePassword');
-    if (pwInput && pwToggle) {
-      pwToggle.addEventListener('click', function () {
-        var show = pwInput.type === 'password';
-        pwInput.type = show ? 'text' : 'password';
-        pwToggle.setAttribute('aria-pressed', show);
-        pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-        pwToggle.querySelector('.icon-eye').classList.toggle('d-none', show);
-        pwToggle.querySelector('.icon-eye-off').classList.toggle('d-none', !show);
-      });
-    }
-
-    var modalEl = document.getElementById('deleteDriverModal');
-    if (!modalEl || !window.bootstrap) return;
-
-    var modal = new bootstrap.Modal(modalEl);
-    var form = document.getElementById('deleteDriverForm');
-
-    document.querySelectorAll('.js-delete-driver').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        form.setAttribute('action', btn.dataset.action);
-        document.getElementById('deleteDriverName').textContent = btn.dataset.name;
-        document.getElementById('deleteDriverChalans').textContent = btn.dataset.chalans;
-        modal.show();
-      });
-    });
-  });
-</script>
 @endsection
+
+@push('scripts')
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script>
+$(function () {
+  // ---- DataTable ----
+  if ($('#driversTable').length) {
+    $('#driversTable').DataTable({
+      pageLength: 10,
+      lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+      order: [[0, 'asc']],
+      columnDefs: [
+        { orderable: false, searchable: false, targets: 4 }   // Actions column
+      ],
+      language: {
+        search: 'Search:',
+        lengthMenu: 'Show _MENU_ drivers',
+        info: 'Showing _START_ to _END_ of _TOTAL_ drivers',
+        infoEmpty: 'No drivers',
+        zeroRecords: 'No matching drivers found.',
+        paginate: { previous: 'Prev', next: 'Next' }
+      }
+    });
+  }
+
+  // ---- Show / hide password ----
+  var pwInput  = document.getElementById('driver-password');
+  var pwToggle = document.getElementById('togglePassword');
+  if (pwInput && pwToggle) {
+    pwToggle.addEventListener('click', function () {
+      var show = pwInput.type === 'password';
+      pwInput.type = show ? 'text' : 'password';
+      pwToggle.setAttribute('aria-pressed', show);
+      pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      pwToggle.querySelector('.icon-eye').classList.toggle('d-none', show);
+      pwToggle.querySelector('.icon-eye-off').classList.toggle('d-none', !show);
+    });
+  }
+
+  // ---- Delete modal ----
+  var modalEl = document.getElementById('deleteDriverModal');
+  if (!modalEl || !window.bootstrap) return;
+
+  var modal = new bootstrap.Modal(modalEl);
+  var form  = document.getElementById('deleteDriverForm');
+
+  // Delegated on the table: DataTables only keeps the current page's rows in the DOM,
+  // so binding directly to each button would break on other pages / after search / sort.
+  $(document).on('click', '.js-delete-driver', function () {
+    form.setAttribute('action', this.dataset.action);
+    document.getElementById('deleteDriverName').textContent   = this.dataset.name;
+    document.getElementById('deleteDriverChalans').textContent = this.dataset.chalans;
+    modal.show();
+  });
+});
+</script>
+@endpush

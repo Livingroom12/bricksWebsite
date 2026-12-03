@@ -19,10 +19,10 @@ class DriverController extends Controller
             'photo' => 'required|image|max:5120',
             'note'  => 'nullable|string|max:255',
         ], [
-            'type.required'  => 'Koi ek option select karo.',
-            'photo.required' => 'Chalan nu photo upload karo.',
-            'photo.image'    => 'Fakt image file (jpg/png) upload karo.',
-            'photo.max'      => 'Photo 5MB thi nano hovo joie.',
+            'type.required'  => 'Please select an option.',
+            'photo.required' => 'Please upload a photo of the chalan.',
+            'photo.image'    => 'Only image files (jpg/png) are allowed.',
+            'photo.max'      => 'The photo must be smaller than 5MB.',
         ]);
 
         Chalan::create([

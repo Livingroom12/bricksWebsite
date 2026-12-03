@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Contact - Shree Brick Works')
+@section('title', 'Contact - Shree Hari Supplier')
 
 @php
     $address = 'Sai Light Kosad Surat 394107';
@@ -56,7 +56,7 @@
                     <div class="map-wrap flex-grow-1">
                         <iframe src="https://www.google.com/maps?q={{ $mapQuery }}&output=embed"
                             width="100%" height="100%" style="border:0;" allowfullscreen loading="lazy"
-                            referrerpolicy="no-referrer-when-downgrade" title="Shree Brick Works Location">
+                            referrerpolicy="no-referrer-when-downgrade" title="Shree Hari Supplier Location">
                         </iframe>
                     </div>
                     <a href="https://www.google.com/maps/dir/?api=1&destination={{ $mapQuery }}"

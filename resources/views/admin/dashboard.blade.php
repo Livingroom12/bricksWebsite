@@ -1,5 +1,10 @@
 @extends('layouts.panel')
 @section('title', 'Admin Dashboard')
+
+@push('styles')
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+@endpush
+
 @section('content')
 <h3 class="mb-3">Dashboard</h3>
 <div class="row g-3 mb-4">
@@ -21,23 +26,70 @@
   <div class="col-md-3 d-flex gap-2"><button class="btn btn-brick">Filter</button><a href="{{ route('admin.dashboard') }}" class="btn btn-outline-secondary">Reset</a></div>
 </form>
 
-<div class="table-responsive"><table class="table align-middle bg-white">
-  <thead><tr><th>#</th><th>Date &amp; Time</th><th>Driver</th><th>Vehicle</th><th>Type</th><th>Note</th><th>Photo</th><th></th></tr></thead>
-  <tbody>
-  @forelse($chalans as $c)
-    <tr>
-      <td>{{ $c->id }}</td>
-      <td>{{ $c->created_at->format('d M Y') }}<br><small class="text-secondary">{{ $c->created_at->format('h:i A') }}</small></td>
-      <td>{{ $c->driver->name }}<br><small class="text-secondary">{{ $c->driver->phone }}</small></td>
-      <td>{{ $c->driver->vehicle_no }}</td>
-      <td><span class="badge text-bg-dark">{{ $c->type }}</span></td>
-      <td>{{ $c->note }}</td>
-      <td><a href="{{ asset('storage/'.$c->photo) }}" target="_blank"><img class="thumb" src="{{ asset('storage/'.$c->photo) }}"></a></td>
-      <td><form method="POST" action="{{ route('admin.chalans.destroy', $c) }}" onsubmit="return confirm('Chalan delete karvu che?')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">Delete</button></form></td>
-    </tr>
-  @empty
-    <tr><td colspan="8" class="text-center text-secondary py-4">No chalans found.</td></tr>
-  @endforelse
-  </tbody></table></div>
-{{ $chalans->links('pagination::bootstrap-5') }}
+<div class="table-responsive">
+  <table id="chalanTable" class="table table-striped align-middle bg-white w-100">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Date &amp; Time</th>
+        <th>Driver</th>
+        <th>Vehicle</th>
+        <th>Type</th>
+        <th>Photo</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+    @foreach($chalans as $c)
+      <tr>
+        <td>{{ $c->id }}</td>
+        {{-- data-order makes date sorting accurate --}}
+        <td data-order="{{ $c->created_at->timestamp }}">
+          {{ $c->created_at->format('d M Y') }}<br>
+          <small class="text-secondary">{{ $c->created_at->format('h:i A') }}</small>
+        </td>
+        <td>{{ $c->driver->name }}<br><small class="text-secondary">{{ $c->driver->phone }}</small></td>
+        <td>{{ $c->driver->vehicle_no }}</td>
+        <td><span class="badge text-bg-dark">{{ $c->type }}</span></td>
+        <td>
+          <a href="{{ asset('storage/'.$c->photo) }}" target="_blank">
+            <img class="thumb" src="{{ asset('storage/'.$c->photo) }}" loading="lazy">
+          </a>
+        </td>
+        <td>
+          <form method="POST" action="{{ route('admin.chalans.destroy', $c) }}" onsubmit="return confirm('Chalan delete karvu che?')">
+            @csrf @method('DELETE')
+            <button class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    @endforeach
+    </tbody>
+  </table>
+</div>
 @endsection
+
+@push('scripts')
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script>
+$(function () {
+  $('#chalanTable').DataTable({
+    pageLength: 10,
+    lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+    order: [[0, 'desc']],                       // newest first
+    columnDefs: [
+      { orderable: false, searchable: false, targets: [5, 6] }  // Photo & Action
+    ],
+    language: {
+      search: 'Search:',
+      lengthMenu: 'Show _MENU_ entries',
+      info: 'Showing _START_ to _END_ of _TOTAL_ chalans',
+      emptyTable: 'No chalans found.',
+      zeroRecords: 'No matching chalans found.'
+    }
+  });
+});
+</script>
+@endpush
