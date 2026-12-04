@@ -7,7 +7,7 @@ class Chalan extends Model
 {
     protected $fillable = ['user_id', 'type', 'photo', 'note'];
 
-    public const TYPES = ['Loading', 'Delivery', 'Return'];
+    public const TYPES = ['Loading', 'Delivery'];
 
     public function driver() { return $this->belongsTo(User::class, 'user_id'); }
 }
