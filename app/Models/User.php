@@ -1,8 +1,10 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Crypt;
 
 class User extends Authenticatable
 {
@@ -13,8 +15,20 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['email_verified_at' => 'datetime', 'password' => 'hashed'];
+        return ['email_verified_at' => 'datetime'];
     }
 
-    public function chalans() { return $this->hasMany(Chalan::class); }
+    public function getPlainPasswordAttribute(): string
+    {
+        try {
+            return Crypt::decryptString($this->password);
+        } catch (\Throwable $e) {
+            return ''; // junu bcrypt vadu password hoy to decrypt nahi thay
+        }
+    }
+
+    public function chalans()
+    {
+        return $this->hasMany(Chalan::class);
+    }
 }

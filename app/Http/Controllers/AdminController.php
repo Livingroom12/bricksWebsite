@@ -1,10 +1,12 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Chalan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Crypt;
 
 class AdminController extends Controller
 {
@@ -42,6 +44,7 @@ class AdminController extends Controller
             'vehicle_no' => 'nullable|string|max:20',
             'password' => 'required|min:6',
         ]);
+        $data['password'] = Crypt::encryptString($data['password']);
         User::create($data + ['role' => 'driver']);
         return back()->with('success', 'Driver Add Successfully.');
     }
@@ -59,5 +62,17 @@ class AdminController extends Controller
         Storage::disk('public')->delete($chalan->photo);
         $chalan->delete();
         return back()->with('success', 'Chalan delete to Successfully.');
+    }
+
+    public function updateDriverPassword(Request $request, User $driver)
+    {
+        $request->validateWithBag('updatePassword', [
+            'password' => ['required', 'confirmed', 'min:6'],
+        ]);
+
+        $driver->password = Crypt::encryptString($request->password);
+        $driver->save();
+
+        return back()->with('success', 'Password updated successfully.');
     }
 }

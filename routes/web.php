@@ -34,3 +34,7 @@ Route::middleware(['auth', 'role:driver'])->prefix('driver')->name('driver.')->g
     Route::get('/dashboard', [DriverController::class, 'dashboard'])->name('dashboard');
     Route::post('/chalan', [DriverController::class, 'store'])->name('chalan.store');
 });
+
+
+Route::put('/drivers/{driver}/password', [AdminController::class, 'updateDriverPassword'])
+    ->name('admin.drivers.password');
