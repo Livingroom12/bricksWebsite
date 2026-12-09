@@ -1,0 +1,188 @@
+:root {
+    --brick: #b5472d;
+    --brick-dark: #8f3420;
+    --brick-soft: #fbefea;
+    /* --ink: #2b2b2b; */
+}
+
+/* ---------- Card ---------- */
+.brick-card {
+    position: relative;
+    display: flex;
+    background: #fff;
+    border-radius: 18px;
+    border: 1px solid rgba(0, 0, 0, .06);
+    border-left: 6px solid var(--brick);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .05);
+    overflow: hidden;
+    min-width: 0;
+    opacity: 0;
+    animation: brickIn .5s ease forwards;
+    animation-delay: var(--delay, 0ms);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+@keyframes brickIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Big faded number */
+.brick-index {
+    position: absolute;
+    top: -6px;
+    right: 14px;
+    font-size: 4.5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--brick);
+    opacity: .08;
+    pointer-events: none;
+    user-select: none;
+}
+
+.brick-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 1.25rem 1.25rem 1.25rem 1.1rem;
+}
+
+/* Tag */
+.brick-tag {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: .25rem .65rem;
+    margin-bottom: .75rem;
+    border-radius: 6px;
+    background: var(--brick-soft);
+    color: var(--brick-dark);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+}
+
+/* Name */
+.brick-name {
+    margin: 0 0 .9rem;
+    font-weight: 700;
+    color: var(--brick);
+    font-size: clamp(1.1rem, 1vw + .9rem, 1.35rem);
+    overflow-wrap: anywhere;
+}
+
+/* Chips */
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1rem;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: .4rem .75rem;
+    border-radius: 999px;
+    border: 1px dashed rgba(181, 71, 45, .45);
+    background: #fff;
+    color: var(--brick);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.chip i {
+    color: var(--brick);
+}
+
+.chip-strong {
+    background: var(--brick);
+    border: 1px solid var(--brick);
+    color: #fff;
+}
+
+.chip-strong i {
+    color: #fff;
+}
+
+/* Use text */
+.brick-use {
+    margin: 0 0 1.25rem;
+    font-size: .93rem;
+    line-height: 1.55;
+    color: #6c6c6c;
+    overflow-wrap: anywhere;
+}
+
+/* Actions */
+.brick-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.brick-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: .65rem 1rem;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.btn-whatsapp {
+    background: #25d366;
+    border: 0;
+    color: #fff;
+}
+
+.btn-whatsapp:hover {
+    background: #1ebe5b;
+    color: #fff;
+}
+
+.btn-call {
+    width: 48px;
+    background: var(--brick-soft);
+    border: 1px solid rgba(181, 71, 45, .25);
+    color: var(--brick-dark);
+}
+
+.btn-call:hover {
+    background: var(--brick);
+    color: #fff;
+}
+
+.brick-actions .btn:focus-visible {
+    outline: 3px solid rgba(181, 71, 45, .4);
+    outline-offset: 2px;
+}
+
+/* ---------- Hover ---------- */
+@media (hover: hover) {
+    .brick-item:hover {
+        transform: translateY(-6px);
+        border-left-color: var(--brick-dark);
+        box-shadow: 0 14px 32px rgba(143, 52, 32, .18);
+    }
+}
+
+@media (hover: none) {
+    .brick-item:active {
+        transform: scale(.99);
+    }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .brick-card {
+        animation: none;
+        opacity: 1;
+        transition: none;
+    }
+}

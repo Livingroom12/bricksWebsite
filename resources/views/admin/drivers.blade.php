@@ -3,106 +3,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
-    <style>
-        .driver-avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
-            font-size: .95rem;
-            background: var(--bs-secondary-bg);
-            color: var(--bs-body-color);
-            flex-shrink: 0;
-        }
-
-        .vehicle-plate {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: .85rem;
-            letter-spacing: .04em;
-            padding: .2rem .55rem;
-            border: 1px solid var(--bs-border-color);
-            border-radius: .375rem;
-            background: var(--bs-body-bg);
-            white-space: nowrap;
-        }
-
-        .drivers-table thead th {
-            font-size: .8rem;
-            font-weight: 600;
-            color: var(--bs-secondary-color);
-            border-bottom-width: 1px;
-            white-space: nowrap;
-        }
-
-        .password-wrap {
-            position: relative;
-        }
-
-        .password-wrap .form-control {
-            padding-right: 2.75rem;
-            background-image: none;
-        }
-
-        .password-toggle {
-            position: absolute;
-            top: 0;
-            right: 0;
-            height: 100%;
-            width: 2.75rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 0;
-            background: transparent;
-            color: var(--bs-secondary-color);
-            border-radius: 0 var(--bs-border-radius) var(--bs-border-radius) 0;
-        }
-
-        .password-toggle:hover {
-            color: var(--bs-body-color);
-        }
-
-        .password-toggle:focus-visible {
-            outline: 2px solid var(--bs-primary);
-            outline-offset: -2px;
-        }
-
-        @media (min-width: 992px) {
-            .driver-form-card {
-                position: sticky;
-                top: 1rem;
-            }
-        }
-
-        /* DataTables spacing inside the card (card-body has px-0) */
-        #driversTable_wrapper>.row {
-            margin: 0;
-            padding: .75rem 1.5rem;
-        }
-
-        #driversTable_wrapper>.row>div {
-            padding-left: 0;
-            padding-right: 0;
-        }
-
-        #driversTable_wrapper .dataTables_length select {
-            width: auto;
-            display: inline-block;
-        }
-
-        #driversTable_wrapper .dataTables_filter input {
-            width: 14rem;
-            max-width: 100%;
-        }
-
-        table.dataTable.drivers-table {
-            margin-top: 0 !important;
-            margin-bottom: 0 !important;
-        }
-    </style>
+    <link href="{{ asset('css/admin_driver.css') }}" rel="stylesheet">
 @endpush
 
 @section('content')
@@ -131,6 +32,8 @@
             {{ $drivers->count() }} {{ \Illuminate\Support\Str::plural('driver', $drivers->count()) }}
         </span>
     </div>
+
+    <div id="flashContainer"></div>
 
     <div class="row g-4">
 
@@ -295,7 +198,7 @@
         </div>
     </div>
 
-    {{-- Change password modal --}}
+    {{-- Change password modal (AJAX) --}}
     <div class="modal fade" id="passwordModal" tabindex="-1" aria-labelledby="passwordModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <form method="POST" id="passwordForm" class="modal-content" novalidate>
@@ -319,7 +222,7 @@
                             <div class="password-wrap">
                                 <input type="password" id="pw-{{ $n }}" name="{{ $n }}"
                                     autocomplete="new-password" @if ($n === 'current_password') disabled @endif
-                                    class="form-control @if ($errors->updatePassword->has($n)) is-invalid @endif">
+                                    class="form-control">
 
                                 <button type="button" class="password-toggle js-toggle-password"
                                     data-target="pw-{{ $n }}" aria-label="Show password"
@@ -342,9 +245,8 @@
                                 </button>
                             </div>
 
-                            @if ($errors->updatePassword->has($n))
-                                <div class="invalid-feedback d-block">{{ $errors->updatePassword->first($n) }}</div>
-                            @endif
+                            {{-- Errors JS thi aahi bharashe --}}
+                            <div class="invalid-feedback d-block js-error" data-field="{{ $n }}"></div>
                         </div>
                     @endforeach
                 </div>
@@ -363,7 +265,45 @@
     <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
     <script>
         $(function() {
-            // ---- DataTable ----
+
+            // ---------- Helpers ----------
+            function togglePasswordVisibility(input, btn) {
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', show);
+                btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                btn.querySelector('.icon-eye').classList.toggle('d-none', show);
+                btn.querySelector('.icon-eye-off').classList.toggle('d-none', !show);
+            }
+
+            function resetToggle(btn) {
+                btn.setAttribute('aria-pressed', 'false');
+                btn.setAttribute('aria-label', 'Show password');
+                btn.querySelector('.icon-eye').classList.remove('d-none');
+                btn.querySelector('.icon-eye-off').classList.add('d-none');
+            }
+
+            function showSuccess(message) {
+                var container = document.getElementById('flashContainer');
+                if (!container) return;
+
+                var alertBox = document.createElement('div');
+                alertBox.className = 'alert alert-success alert-dismissible fade show';
+                alertBox.setAttribute('role', 'alert');
+                alertBox.innerHTML =
+                    '<strong>Success!</strong> ' + message +
+                    '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
+
+                container.prepend(alertBox);
+
+                setTimeout(function() {
+                    if (document.body.contains(alertBox)) {
+                        bootstrap.Alert.getOrCreateInstance(alertBox).close();
+                    }
+                }, 3000);
+            }
+
+            // ---------- DataTable ----------
             if ($('#driversTable').length) {
                 $('#driversTable').DataTable({
                     pageLength: 10,
@@ -375,11 +315,10 @@
                         [0, 'asc']
                     ],
                     columnDefs: [{
-                            orderable: false,
-                            searchable: false,
-                            targets: [3, 5]
-                        } // Actions column
-                    ],
+                        orderable: false,
+                        searchable: false,
+                        targets: [2, 5] // Password + Actions
+                    }],
                     language: {
                         search: 'Search:',
                         lengthMenu: 'Show _MENU_ drivers',
@@ -394,91 +333,133 @@
                 });
             }
 
-            // ---- Show / hide password ----
+            // ---------- Show / hide password (add form) ----------
             var pwInput = document.getElementById('driver-password');
             var pwToggle = document.getElementById('togglePassword');
             if (pwInput && pwToggle) {
                 pwToggle.addEventListener('click', function() {
-                    var show = pwInput.type === 'password';
-                    pwInput.type = show ? 'text' : 'password';
-                    pwToggle.setAttribute('aria-pressed', show);
-                    pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-                    pwToggle.querySelector('.icon-eye').classList.toggle('d-none', show);
-                    pwToggle.querySelector('.icon-eye-off').classList.toggle('d-none', !show);
+                    togglePasswordVisibility(pwInput, pwToggle);
                 });
             }
 
-            // ---- Delete modal ----
-            var modalEl = document.getElementById('deleteDriverModal');
-            if (!modalEl || !window.bootstrap) return;
-
-            var modal = new bootstrap.Modal(modalEl);
-            var form = document.getElementById('deleteDriverForm');
-
-            // Delegated on the table: DataTables only keeps the current page's rows in the DOM,
-            // so binding directly to each button would break on other pages / after search / sort.
-            $(document).on('click', '.js-delete-driver', function() {
-                form.setAttribute('action', this.dataset.action);
-                document.getElementById('deleteDriverName').textContent = this.dataset.name;
-                document.getElementById('deleteDriverChalans').textContent = this.dataset.chalans;
-                modal.show();
-            });
-
-
-            // ---- Show / hide password (modal ni badhi fields) ----
+            // ---------- Show / hide password (modal fields) ----------
             $(document).on('click', '.js-toggle-password', function() {
                 var input = document.getElementById(this.dataset.target);
-                if (!input) return;
-
-                var show = input.type === 'password';
-                input.type = show ? 'text' : 'password';
-                this.setAttribute('aria-pressed', show);
-                this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-                this.querySelector('.icon-eye').classList.toggle('d-none', show);
-                this.querySelector('.icon-eye-off').classList.toggle('d-none', !show);
+                if (input) togglePasswordVisibility(input, this);
             });
 
-            // ---- Change password modal ----
-            var pwModalEl = document.getElementById('passwordModal');
-            if (pwModalEl && window.bootstrap) {
-                var pwModal = new bootstrap.Modal(pwModalEl);
-                var pwForm = document.getElementById('passwordForm');
+            if (!window.bootstrap) return;
 
-                $(document).on('click', '.js-change-password', function() {
-                    pwForm.reset();
+            // ---------- Delete modal ----------
+            var deleteModalEl = document.getElementById('deleteDriverModal');
+            if (deleteModalEl) {
+                var deleteModal = new bootstrap.Modal(deleteModalEl);
+                var deleteForm = document.getElementById('deleteDriverForm');
 
-                    // 👇 NAVU: badhi fields fari hidden karo + eye icon reset karo
-                    pwForm.querySelectorAll('input[id^="pw-"]').forEach(function(i) {
-                        i.type = 'password';
-                    });
-                    pwForm.querySelectorAll('.js-toggle-password').forEach(function(b) {
-                        b.setAttribute('aria-pressed', 'false');
-                        b.setAttribute('aria-label', 'Show password');
-                        b.querySelector('.icon-eye').classList.remove('d-none');
-                        b.querySelector('.icon-eye-off').classList.add('d-none');
-                    });
-
-                    pwForm.querySelectorAll('.is-invalid').forEach(function(el) {
-                        el.classList.remove('is-invalid');
-                    });
-                    pwForm.querySelectorAll('.invalid-feedback').forEach(function(el) {
-                        el.remove();
-                    });
-                    pwForm.setAttribute('action', this.dataset.action);
-                    document.getElementById('passwordDriverName').textContent = this.dataset.name;
-
-                    document.getElementById('pw-current_password').value = this.dataset.password || '';
-
-                    pwModal.show();
+                // Delegated: DataTables keeps only the current page's rows in the DOM
+                $(document).on('click', '.js-delete-driver', function() {
+                    deleteForm.setAttribute('action', this.dataset.action);
+                    document.getElementById('deleteDriverName').textContent = this.dataset.name;
+                    document.getElementById('deleteDriverChalans').textContent = this.dataset.chalans;
+                    deleteModal.show();
                 });
-                @if ($errors->updatePassword->any())
-                    // Re-open the modal with errors after a failed submit
-                    pwForm.setAttribute('action',
-                        "{{ route('admin.drivers.password', request()->route('driver') ?? session('password_driver')) }}"
-                    );
-                    pwModal.show();
-                @endif
             }
+
+            // ---------- Change password modal (AJAX) ----------
+            var pwModalEl = document.getElementById('passwordModal');
+            if (!pwModalEl) return;
+
+            var pwModal = new bootstrap.Modal(pwModalEl);
+            var pwForm = document.getElementById('passwordForm');
+            var activeBtn = null; // the "Change" button that opened the modal
+
+            function clearErrors() {
+                pwForm.querySelectorAll('.is-invalid').forEach(function(el) {
+                    el.classList.remove('is-invalid');
+                });
+                pwForm.querySelectorAll('.js-error').forEach(function(el) {
+                    el.textContent = '';
+                });
+            }
+
+            $(document).on('click', '.js-change-password', function() {
+                activeBtn = this;
+                pwForm.reset();
+
+                pwForm.querySelectorAll('input[id^="pw-"]').forEach(function(i) {
+                    i.type = 'password';
+                });
+                pwForm.querySelectorAll('.js-toggle-password').forEach(resetToggle);
+
+                clearErrors();
+                pwForm.setAttribute('action', this.dataset.action);
+                document.getElementById('passwordDriverName').textContent = this.dataset.name;
+                document.getElementById('pw-current_password').value = this.dataset.password || '';
+
+                pwModal.show();
+            });
+
+            pwForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                clearErrors();
+
+                var submitBtn = pwForm.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+
+                var newPassword = document.getElementById('pw-password').value;
+
+                fetch(pwForm.getAttribute('action'), {
+                        method: 'POST', // _method=PUT is already inside FormData
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: new FormData(pwForm)
+                    })
+                    .then(function(res) {
+                        return res.json()
+                            .catch(function() {
+                                return {};
+                            })
+                            .then(function(data) {
+                                return {
+                                    ok: res.ok,
+                                    status: res.status,
+                                    data: data
+                                };
+                            });
+                    })
+                    .then(function(r) {
+                        // Validation errors
+                        if (r.status === 422) {
+                            var errors = r.data.errors || {};
+                            Object.keys(errors).forEach(function(field) {
+                                var input = pwForm.querySelector('[name="' + field + '"]');
+                                var box = pwForm.querySelector('.js-error[data-field="' + field + '"]');
+                                if (input) input.classList.add('is-invalid');
+                                if (box) box.textContent = errors[field][0];
+                            });
+                            return;
+                        }
+
+                        // Success
+                        if (r.ok) {
+                            if (activeBtn) activeBtn.dataset.password = newPassword;
+                            pwModal.hide();
+                            showSuccess('Password updated successfully.');
+                            return;
+                        }
+
+                        alert('Something went wrong. Please try again.');
+                    })
+                    .catch(function(err) {
+                        console.error(err); // real error console ma dekhase
+                        alert('Something went wrong. Please try again.');
+                    })
+                    .finally(function() {
+                        submitBtn.disabled = false;
+                    });
+            });
         });
     </script>
 @endpush

@@ -66,12 +66,20 @@ class AdminController extends Controller
 
     public function updateDriverPassword(Request $request, User $driver)
     {
-        $request->validateWithBag('updatePassword', [
+        $request->validate([
             'password' => ['required', 'confirmed', 'min:6'],
+        ], [
+            'password.required'  => 'Password required.',
+            'password.min'       => 'Password must be at least 6 characters.',
+            'password.confirmed' => 'Password and confirm password do not match.',
         ]);
 
         $driver->password = Crypt::encryptString($request->password);
         $driver->save();
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Password updated successfully.']);
+        }
 
         return back()->with('success', 'Password updated successfully.');
     }

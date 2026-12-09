@@ -1,0 +1,322 @@
+.hm {
+    --hm-brick: var(--brick, #a4432b);
+    --hm-ink: #2a2118;
+    --hm-line: rgba(42, 33, 24, .12);
+}
+
+/* Brick-wall pattern: shows while a photo is missing, and under every photo */
+.hm-wall {
+    background-color: #a4432b;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40'%3E%3Crect width='60' height='40' fill='%23a4432b'/%3E%3Cpath d='M0 0H60M0 20H60M30 0V20M0 20V40M60 20V40' stroke='%23e8d5c4' stroke-width='2' fill='none' opacity='.35'/%3E%3C/svg%3E");
+}
+
+.hm-media {
+    position: relative;
+    overflow: hidden;
+}
+
+.hm-media>img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Hero */
+.hm-hero {
+    position: relative;
+    color: #fff;
+    padding: 4.5rem 0 6rem;
+    isolation: isolate;
+}
+
+.hm-hero .hm-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+}
+
+.hm-hero .hm-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(26, 18, 12, .82) 0%, rgba(26, 18, 12, .55) 60%, rgba(26, 18, 12, .35) 100%);
+}
+
+.hm-hero h1 {
+    font-size: clamp(1.9rem, 4.5vw, 3rem);
+    line-height: 1.15;
+    max-width: 16ch;
+    margin-bottom: 1rem;
+}
+
+.hm-hero p {
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    max-width: 52ch;
+    color: rgba(255, 255, 255, .88);
+    margin-bottom: 1.5rem;
+}
+
+@media (min-width: 992px) {
+    .hm-hero {
+        padding: 7rem 0 8rem;
+    }
+}
+
+/* Quality facts bar overlapping the hero */
+.hm-facts {
+    margin-top: -3rem;
+    position: relative;
+    z-index: 2;
+}
+
+.hm-facts-card {
+    background: #fff;
+    border-radius: .75rem;
+    box-shadow: 0 8px 30px rgba(42, 33, 24, .12);
+}
+
+.hm-fact {
+    padding: 1.25rem 1.5rem;
+}
+
+.hm-fact+.hm-fact {
+    border-top: 1px solid var(--hm-line);
+}
+
+.hm-fact strong {
+    display: block;
+    font-size: 1.05rem;
+    color: var(--hm-ink);
+}
+
+.hm-fact span {
+    color: var(--bs-secondary-color);
+    font-size: .9rem;
+}
+
+@media (min-width: 768px) {
+    .hm-fact+.hm-fact {
+        border-top: 0;
+        border-left: 1px solid var(--hm-line);
+    }
+}
+
+/* Sections */
+.hm-section {
+    padding: 3.5rem 0;
+}
+
+@media (min-width: 992px) {
+    .hm-section {
+        padding: 5rem 0;
+    }
+}
+
+.hm-section-head {
+    max-width: 40rem;
+    margin-bottom: 2rem;
+}
+
+.hm-section-head h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: .5rem;
+    color: var(--hm-ink);
+}
+
+.hm-white {
+    background: #fff;
+}
+
+/* Product cards */
+.hm-product {
+    background: #fff;
+    border: 1px solid var(--hm-line);
+    border-radius: .75rem;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.hm-product .hm-media {
+    aspect-ratio: 4 / 3;
+}
+
+.hm-product-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.hm-product-body h3 {
+    font-size: 1.15rem;
+    margin-bottom: .4rem;
+    color: var(--hm-ink);
+}
+
+.hm-product-body p {
+    color: var(--bs-secondary-color);
+    margin-bottom: 1rem;
+}
+
+.hm-product-body a {
+    margin-top: auto;
+    font-weight: 600;
+    color: var(--hm-brick);
+    text-decoration: none;
+}
+
+.hm-product-body a:hover {
+    text-decoration: underline;
+}
+
+/* Why us */
+.hm-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: .6rem;
+    margin-bottom: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(164, 67, 43, .1);
+    color: var(--hm-brick);
+}
+
+.hm-why h3 {
+    font-size: 1.1rem;
+    margin-bottom: .4rem;
+    color: var(--hm-ink);
+}
+
+.hm-why p {
+    color: var(--bs-secondary-color);
+    margin-bottom: 0;
+}
+
+/* Brick knowledge */
+.hm-knowledge .hm-media {
+    aspect-ratio: 4 / 3;
+    border-radius: .75rem;
+}
+
+.hm-check {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 1.5rem;
+}
+
+.hm-check li {
+    display: flex;
+    gap: .75rem;
+    padding: .6rem 0;
+    border-top: 1px solid var(--hm-line);
+}
+
+.hm-check li:last-child {
+    border-bottom: 1px solid var(--hm-line);
+}
+
+.hm-check svg {
+    flex-shrink: 0;
+    margin-top: .2rem;
+    color: var(--hm-brick);
+}
+
+/* Ordering steps */
+.hm-step-no {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    margin-bottom: .75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--hm-ink);
+    color: #fff;
+    font-weight: 600;
+}
+
+.hm-step h3 {
+    font-size: 1.1rem;
+    margin-bottom: .35rem;
+    color: var(--hm-ink);
+}
+
+.hm-step p {
+    color: var(--bs-secondary-color);
+    margin-bottom: 0;
+}
+
+/* Closing call to action */
+.hm-cta {
+    color: #fff;
+    padding: 3.5rem 0;
+}
+
+.hm-cta-inner {
+    background: rgba(26, 18, 12, .78);
+    border-radius: .75rem;
+    padding: 2rem 1.5rem;
+}
+
+.hm-cta h2 {
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    margin-bottom: .5rem;
+}
+
+.hm-cta p {
+    margin-bottom: 0;
+    color: rgba(255, 255, 255, .85);
+}
+
+@media (min-width: 992px) {
+    .hm-cta-inner {
+        padding: 2.5rem 3rem;
+    }
+}
+
+/* FAQ */
+.hm-faq .accordion-item {
+    border: 1px solid var(--hm-line);
+    border-radius: .75rem !important;
+    overflow: hidden;
+    background: #fff;
+}
+
+.hm-faq .accordion-item+.accordion-item {
+    margin-top: .75rem;
+}
+
+.hm-faq .accordion-button {
+    font-weight: 600;
+    padding: 1.1rem 1.25rem;
+    color: #2a211c;
+    background-color: #fff;
+    box-shadow: none;
+}
+
+/* Active (open) question */
+.hm-faq .accordion-button:not(.collapsed) {
+    color: #fff !important;
+    background-color: #2a211c !important;
+    box-shadow: none;
+}
+
+/* White arrow when open */
+.hm-faq .accordion-button:not(.collapsed)::after {
+    filter: brightness(0) invert(1);
+}
+
+.hm-faq .accordion-button:focus {
+    box-shadow: 0 0 0 .2rem rgba(42, 33, 28, .25);
+    border-color: #2a211c;
+}
+
+.hm-faq .accordion-body {
+    color: var(--bs-secondary-color);
+    padding: 1rem 1.25rem 1.25rem;
+}
