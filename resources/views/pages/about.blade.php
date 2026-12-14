@@ -1,5 +1,6 @@
 @extends('layouts.app')
-@section('title', 'About - Shree Hari Supplier')
+@section('title', 'About Us | Shree Hari Supplier')
+@section('meta_description', 'Discover Shree Hari Supplier, learn about our company, our products, business values and commitment to quality and customer satisfaction.')
 @section('content')
 
 

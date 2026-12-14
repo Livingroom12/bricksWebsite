@@ -1,5 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Bricks - Shree Hari Supplier')
+@section('title', 'Our Bricks | Shree Hari Supplier')
+@section('meta_description', 'Explore bricks available at Shree Hari Supplier and contact us for enquiries.')
 
 @section('content')
     <div class="container bricks-page py-4 py-md-5">

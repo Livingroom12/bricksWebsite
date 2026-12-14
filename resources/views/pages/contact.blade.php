@@ -1,5 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Contact - Shree Hari Supplier')
+@section('title', 'Contact Us | Shree Hari Supplier')
+@section('meta_description', 'Contact Shree Hari Supplier for brick enquiries, product details, pricing and business information. Get in touch with our team.')
 
 @php
     $address = 'Sai Light Kosad Surat 394107';
